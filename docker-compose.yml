@@ -1,0 +1,50 @@
+services:
+  web:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: LuaAI-web:latest
+    ports:
+      - "8080:8080"
+    volumes:
+      - media_volume:/app/media
+      - db_volume:/app/db
+      - C:\Users:/host_users
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: all
+              capabilities: [ gpu ]
+    environment:
+      - DEBUG=False
+      - SECRET_KEY=django-insecure-local-dev-key
+      - LOG_LEVEL=ERROR
+      # LLM настройки
+      - LLM_MODEL_PATH=models/gemma-4-E2B-it-Q4_K_M.gguf
+      - LLM_MAX_TOKENS=2048
+      - LLM_TEMPERATURE=0.3
+      - LLM_TOP_P=0.9
+      - LLM_N_CTX=4096
+      - LLM_N_GPU_LAYERS=-1
+      # Lua настройки
+      - LUA_PATH=/usr/bin/luajit
+      - LUAC_PATH=/usr/bin/luajit
+      # Песочница
+      - SANDBOX_TIMEOUT=10
+      - SANDBOX_MAX_MEMORY_MB=64
+      # Файлы
+      - MAX_FILE_SIZE_MB=1
+      - MAX_TOTAL_SIZE_MB=2
+      - MAX_TOTAL_LENGTH=50000
+    command: >
+      bash -c "python3 manage.py migrate &&
+       python3 manage.py runserver 0.0.0.0:8080"
+    restart: unless-stopped
+
+volumes:
+  media_volume:
+    driver: local
+  db_volume:
+    driver: local

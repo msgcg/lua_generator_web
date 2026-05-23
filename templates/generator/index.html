@@ -1,0 +1,43 @@
+{% extends 'generator/base.html' %}
+
+{% block title %}LuaAI - Главная{% endblock %}
+
+{% block extra_css %}
+<style>
+    body {
+        background: 
+            linear-gradient(rgba(12, 13, 14, 0.85), rgba(12, 13, 14, 0.9)),
+            url('/static/images/background.jpg') center center / cover no-repeat fixed;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="welcome-page">
+    <h2>Добро пожаловать в LuaAI</h2>
+    <p>Локальная агентская система для генерации Lua-кода</p>
+    
+    <div class="features">
+        <div class="feature-card">
+            <h3>🤖 AI Генерация</h3>
+            <p>Генерация Lua-кода с помощью локальной LLM</p>
+        </div>
+        <div class="feature-card">
+            <h3>✅ Валидация</h3>
+            <p>Проверка синтаксиса через luac и валидация моделью</p>
+        </div>
+        <div class="feature-card">
+            <h3>🔒 Песочница</h3>
+            <p>Безопасное выполнение кода в изолированной среде</p>
+        </div>
+        <div class="feature-card">
+            <h3>📁 Файлы</h3>
+            <p>Загрузка и прикрепление файлов различных форматов</p>
+        </div>
+    </div>
+    
+    <a href="#" onclick="createNewChat(); return false;" class="btn-start">
+        Начать новый чат
+    </a>
+</div>
+{% endblock %}

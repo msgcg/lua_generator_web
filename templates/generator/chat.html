@@ -1,0 +1,174 @@
+{% extends 'generator/base.html' %}
+
+{% block title %}{{ chat.name }} - Lua Generator{% endblock %}
+
+{% block content %}
+<div class="chat-container" data-chat-id="{{ chat.id }}">
+    <!-- Панель настроек агентов -->
+    <aside class="settings-panel" id="settingsPanel">
+        <div class="settings-header">
+            <h3>𝌆 Настройки агентов</h3>
+            <button class="btn-close" onclick="toggleSettingsPanel()">&times;</button>
+        </div>
+        <div class="settings-content">
+            <div class="setting-group">
+                <label>𖦹 Температура: <span id="temperatureValue">0.7</span></label>
+                <input type="range" id="temperature" min="0.1" max="0.3" step="0.1" value="0.3" onchange="updateSetting('temperature', this.value)">
+                <p class="setting-help">Выше = креативнее, ниже = точнее</p>
+            </div>
+            <div class="setting-group">
+                <label>░▹ Макс. токенов: <span id="maxTokensValue">2048</span></label>
+                <input type="range" id="maxTokens" min="256" max="4096" step="256" value="2048" onchange="updateSetting('max_tokens', this.value)">
+                <p class="setting-help">Ограничение длины ответа</p>
+            </div>
+            <div class="setting-group">
+                <label>⚄ Top-p: <span id="topPValue">0.9</span></label>
+                <input type="range" id="topP" min="0" max="1" step="0.1" value="0.9" onchange="updateSetting('top_p', this.value)">
+                <p class="setting-help">Разнообразие выбора токенов</p>
+            </div>
+            <div class="setting-group">
+                <label for="modelName">✈︎ Модель:</label>
+                <select id="modelName" onchange="updateSetting('model_name', this.value)" style="width: 100%; padding: 10px; background: var(--bg-primary); border: 1px solid var(--border-color); border-radius: 6px; color: var(--text-primary);">
+                    <option value="gemma">💎 Gemma-4-E2B (по умолчанию)</option>
+                    <option value="auto">↺ Авто (любая доступная)</option>
+                    <option value="phi">⚡ Phi-3.5-mini (быстрая)</option>
+                    <option value="deepseek">🌊 DeepSeek-Coder-6.7B (сбалансированная)</option>
+                    <option value="qwen">🔷 Qwen2.5-Coder-3B (точная)</option>
+                </select>
+                <p class="setting-help">Модель для генерации кода</p>
+            </div>
+            <div class="setting-group" style="margin-top: 20px; border-top: 1px solid var(--border-color); padding-top: 20px;">
+                <label for="systemPrompt">Системный промпт</label>
+                <textarea id="systemPrompt" rows="6" placeholder="Системный промпт для всех агентов..." onchange="updateSystemPrompt(this.value)"></textarea>
+                <p class="setting-help">Общий для Builder, Editor и Tester</p>
+            </div>
+        </div>
+    </aside>
+    
+    <!-- Верхняя панель -->
+    <div class="chat-header">
+        <div class="chat-header-left">
+            <h2 class="chat-title" id="chatTitle">{{ chat.name }}</h2>
+            <div class="workspace-controls">
+                <button class="btn-workspace" onclick="changeWorkspace()" title="Изменить рабочую область">🗁</button>
+                <span class="workspace-path" id="workspacePath" title="Рабочая область" onclick="copyWorkspacePath()">
+                    <span class="workspace-path-text">Загрузка...</span>
+                </span>
+                <button class="btn-ide" id="btnOpenIDE" onclick="openIDE()" title="Перейти в IDE редактор">
+                    <span class="btn-ide-icon">⌘</span>
+                    <span class="btn-ide-text">Перейти в IDE</span>
+                </button>
+            </div>
+        </div>
+        <div class="chat-actions">
+            <button class="btn-icon" onclick="toggleSettingsPanel()" title="Настройки агентов">𝌆</button>
+            <button class="btn-icon" onclick="renameChat()" title="Переименовать">🖉</button>
+            <button class="btn-icon" onclick="deleteCurrentChat()" title="Удалить чат">🗑</button>
+        </div>
+    </div>
+    
+    <!-- Логи агентов (основной контент чата) -->
+    <div class="messages-container" id="agentLogsContainer">
+            <div class="empty-chat">
+                <p>✈︎ Запустите агентов для выполнения задачи</p>
+                <p style="font-size: 0.9rem; color: var(--text-muted); margin-top: 8px;">
+                    Опишите задачу в поле ниже - агенты создадут Lua-код в рабочей области
+                </p>
+            </div>
+        <!-- Контейнер для виджетов сессий -->
+        <div class="sessions-container" id="sessionsContainer"></div>
+    </div>
+    
+    <!-- Область ввода -->
+    <div class="input-container">
+        <div class="input-wrapper">
+            <label style="display: block; margin-bottom: 8px; color: var(--text-primary); font-weight: 500;">
+                Задача для агентов:
+            </label>
+            <textarea
+                id="messageInput"
+                placeholder="Опишите задачу для агентов... Например: 'Создай модуль для работы с базой данных на Lua'"
+                rows="4"
+                onkeydown="handleKeyDown(event)"
+            ></textarea>
+
+            <div class="input-actions">
+                <div class="file-upload">
+                    <label for="fileInput" class="btn-file" title="Прикрепить файл">
+                        ＋
+                        <input type="file" id="fileInput" multiple onchange="openFileModal(this)" style="display: none;">
+                    </label>
+                    <div class="selected-files" id="selectedFiles"></div>
+                </div>
+
+                <button class="btn-send" onclick="startAgents()" id="btnSend">
+                    Запустить агентов
+                </button>
+                <div class="btn-generating" id="btnGenerating" style="display: none;">
+                    <span class="generating-spinner"></span>
+                    <span>Идёт генерация...</span>
+                </div>
+            </div>
+        </div>
+
+        <p style="margin-top: 12px; font-size: 0.85rem; color: var(--text-muted);">
+            💡 Агенты создадут код в рабочей области. Нажмите 🗀 в шапке чтобы открыть папку.
+        </p>
+    </div>
+</div>
+
+<!-- Индикатор загрузки -->
+<div class="loading-overlay" id="loadingOverlay" style="display: none;">
+    <div class="loading-spinner"></div>
+    <p>Генерация кода...</p>
+    <button class="btn-cancel-generation" onclick="cancelGeneration()">Отменить</button>
+</div>
+
+<!-- Модальное окно управления файлами -->
+<div class="file-modal" id="fileModal" style="display: none;">
+    <div class="file-modal-content">
+        <div class="file-modal-header">
+            <h3>Прикреплённые файлы</h3>
+            <button class="btn-close" onclick="closeFileModal()">&times;</button>
+        </div>
+        <div class="file-modal-body">
+            <div id="fileListContainer"></div>
+            <div class="file-modal-info">
+                <p>Поддерживаемые форматы: .py, .lua, .js, .txt, .md, .json, .xlsx, .docx, .pdf и др.</p>
+                <p>Макс. 1MB на файл, суммарно до 2MB</p>
+            </div>
+        </div>
+        <div class="file-modal-footer">
+            <button class="btn-cancel" onclick="closeFileModal()">Отмена</button>
+            <button class="btn-attach" id="btnAttachFiles" disabled onclick="confirmAttachFiles()">
+                <span id="btnAttachText">Прикрепить файлы</span>
+                <span id="btnAttachSpinner" style="display: none;">⏳ Парсинг...</span>
+            </button>
+        </div>
+    </div>
+</div>
+
+<!-- Модальное окно редактирования сообщения -->
+<div class="file-modal" id="editMessageModal" style="display: none;">
+    <div class="file-modal-content">
+        <div class="file-modal-header">
+            <h3>Редактирование сообщения</h3>
+            <button class="btn-close" onclick="closeEditMessageModal()">&times;</button>
+        </div>
+        <div class="file-modal-body">
+            <input type="hidden" id="editMessageId">
+            <input type="hidden" id="editMessageRole">
+            <label style="display: block; margin-bottom: 8px; color: var(--text-secondary);">Текст сообщения:</label>
+            <textarea id="editMessageContent" rows="6" style="width: 100%; padding: 12px; background: var(--bg-primary); border: 1px solid var(--border-color); border-radius: 6px; color: var(--text-primary); font-family: inherit; resize: vertical;"></textarea>
+            <div id="editLuaCodeContainer" style="display: none; margin-top: 16px;">
+                <label style="display: block; margin-bottom: 8px; color: var(--text-secondary);">Lua код:</label>
+                <textarea id="editLuaCode" rows="10" style="width: 100%; padding: 12px; background: var(--code-bg); border: 1px solid var(--border-color); border-radius: 6px; color: var(--text-primary); font-family: 'JetBrains Mono', monospace; font-size: 0.9rem; resize: vertical;"></textarea>
+            </div>
+        </div>
+        <div class="file-modal-footer">
+            <button class="btn-cancel" onclick="closeEditMessageModal()">Отмена</button>
+            <button class="btn-attach" onclick="saveMessageEdit()">Сохранить</button>
+        </div>
+    </div>
+</div>
+{% endblock %}

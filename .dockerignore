@@ -1,0 +1,83 @@
+# Python
+/.venv
+/.venv_UX410UAK
+/__pycache__
+*.py[cod]
+*$py.class
+*.so
+.Python
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+wheels/
+*.egg-info/
+.installed.cfg
+*.egg
+
+# Django
+*.log
+local_settings.py
+db.sqlite3
+db.sqlite3-journal
+/media/*
+!/media/.gitkeep
+/media/attachments/*
+!/media/attachments/.gitkeep
+/staticfiles
+
+# Environment
+.env
+
+# Models (should be included in the deployment image)
+# NOTE: models are copied into the image intentionally
+!/models/*
+
+# Scripts (not needed in container)
+/scripts/
+
+# Lua Runtime
+/lua_runtime/*
+!/lua_runtime/.gitkeep
+!/lua_runtime/README.md
+
+
+# IDE
+.idea/
+.vscode/settings.json
+*.swp
+*.swo
+*~
+/docs_samples
+
+# OS
+.DS_Store
+Thumbs.db
+Desktop.ini
+
+# Task files
+/Task.md
+
+# Docker
+/Dockerfile
+/Dockerfile.windows
+/docker-compose.yml
+/docker-compose.windows.yml
+/.dockerignore
+
+# Documentation (not needed in container)
+/README.md
+/DOCKER.md
+/DOCKER_WINDOWS.md
+/LOGGING.md
+
+# Git
+/.git
+/.gitignore

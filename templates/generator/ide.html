@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lua IDE - {{ chat.name }}</title>
+    {% load static %}
+    <link rel="icon" type="image/jpeg" href="{% static 'images/logo.png' %}">
+    <link rel="stylesheet" href="{% static 'css/ide.css' %}">
+</head>
+<body>
+    <div class="ide-container">
+        <!-- Левая панель: файловое дерево -->
+        <aside class="sidebar" id="sidebar">
+            <div class="sidebar-header">
+                <h1 class="sidebar-title">
+                    <a href="/chat/{{ chat.id }}/" class="back-link" title="Вернуться в чат">← Назад</a>
+                </h1>
+                <div class="sidebar-actions">
+                    <button class="sidebar-btn" onclick="createNewFile()" title="Новый файл">Ξ</button>
+                    <button class="sidebar-btn" onclick="createNewFolder()" title="Новая папка">🗀</button>
+                </div>
+            </div>
+
+            <div class="sidebar-content">
+                <!-- Поиск файлов -->
+                <div class="search-box">
+                    <input type="text" id="fileSearch" placeholder="🔍 Поиск файлов..." oninput="searchFiles()">
+                </div>
+
+                <!-- Дерево файлов -->
+                <div class="file-tree" id="fileTree">
+                    <div class="loading">Загрузка...</div>
+                </div>
+
+                <!-- Контекстное меню -->
+                <div class="context-menu" id="contextMenu" style="display: none;">
+                    <div class="context-menu-item" onclick="renameCurrentItem()">🖉 Переименовать</div>
+                    <div class="context-menu-divider"></div>
+                    <div class="context-menu-item delete" onclick="deleteCurrentFile()">🗑 Удалить</div>
+                </div>
+            </div>
+
+            <div class="sidebar-footer">
+                <div class="workspace-info" id="workspaceInfo">
+                    <span class="workspace-label">Workspace:</span>
+                    <span class="workspace-path-small" id="workspacePathSmall">...</span>
+                </div>
+            </div>
+        </aside>
+        
+        <!-- Основная область: редактор -->
+        <main class="main-editor">
+            <!-- Вкладки открытых файлов -->
+            <div class="tabs-bar" id="tabsBar">
+                <div class="no-tabs">Нет открытых файлов</div>
+            </div>
+            
+            <!-- Редактор Monaco -->
+            <div class="editor-wrapper">
+                <div id="monacoEditor" class="monaco-editor"></div>
+            </div>
+            
+            <!-- Панель инструментов -->
+            <div class="editor-toolbar">
+                <div class="toolbar-left">
+                    <button class="toolbar-btn" onclick="saveFile()" title="Сохранить (Ctrl+S)">
+                        ⎙ Сохранить
+                    </button>
+                    <button class="toolbar-btn" onclick="validateLua()" title="Валидировать синтаксис">
+                        🗹 Валидация
+                    </button>
+                    <button class="toolbar-btn" onclick="runLua()" title="Запустить код">
+                        ❖ Запуск
+                    </button>
+                </div>
+                <div class="toolbar-right">
+                    <span class="file-status" id="fileStatus"></span>
+                </div>
+            </div>
+            
+            <!-- Панель результатов -->
+            <div class="output-panel" id="outputPanel" style="display: none;">
+                <div class="output-header">
+                    <span>Результат</span>
+                    <button class="close-output" onclick="toggleOutput()">×</button>
+                </div>
+                <div class="output-content" id="outputContent"></div>
+            </div>
+        </main>
+    </div>
+    
+    <!-- Модальное окно: новый файл/папка -->
+    <div class="modal" id="newItemModal" style="display: none;">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 id="modalTitle">Новый файл</h3>
+                <button class="modal-close" onclick="closeModal()">&times;</button>
+            </div>
+            <div class="modal-body">
+                <label>Имя:</label>
+                <input type="text" id="newItemName" placeholder="filename.lua" class="modal-input">
+                <input type="hidden" id="newItemPath" value="">
+                <input type="hidden" id="newItemType" value="file">
+            </div>
+            <div class="modal-footer">
+                <button class="btn-cancel" onclick="closeModal()">Отмена</button>
+                <button class="btn-primary" onclick="confirmCreateItem()">Создать</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Модальное окно: переименование -->
+    <div class="modal" id="renameModal" style="display: none;">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 id="renameModalTitle">Переименовать</h3>
+                <button class="modal-close" onclick="closeRenameModal()">&times;</button>
+            </div>
+            <div class="modal-body">
+                <label>Новое имя:</label>
+                <input type="text" id="renameItemName" placeholder="filename.lua" class="modal-input">
+                <input type="hidden" id="renameItemPath" value="">
+            </div>
+            <div class="modal-footer">
+                <button class="btn-cancel" onclick="closeRenameModal()">Отмена</button>
+                <button class="btn-primary" onclick="confirmRenameItem()">Переименовать</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Модальное окно: подтверждение удаления -->
+    <div class="modal" id="confirmModal" style="display: none;">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Подтверждение</h3>
+                <button class="modal-close" onclick="closeConfirmModal()">&times;</button>
+            </div>
+            <div class="modal-body">
+                <p id="confirmMessage" style="margin: 0; color: var(--text-primary);"></p>
+            </div>
+            <div class="modal-footer">
+                <button class="btn-cancel" onclick="closeConfirmModal()">Отмена</button>
+                <button class="btn-primary" id="confirmBtn" style="background: var(--accent-error);">Удалить</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Уведомления -->
+    <div class="notifications" id="notifications"></div>
+
+    <script>
+    // CSRF Token
+    function getCookie(name) {
+        let cookieValue = null;
+        if (document.cookie && document.cookie !== '') {
+            const cookies = document.cookie.split(';');
+            for (let i = 0; i < cookies.length; i++) {
+                const cookie = cookies[i].trim();
+                if (cookie.substring(0, name.length + 1) === (name + '=')) {
+                    cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+                    break;
+                }
+            }
+        }
+        return cookieValue;
+    }
+    window.csrftoken = getCookie('csrftoken');
+    window.getCsrfToken = function() {
+        if (!window.csrftoken) {
+            window.csrftoken = getCookie('csrftoken');
+        }
+        return window.csrftoken;
+    };
+
+    // Глобальные переменные
+    const CHAT_ID = '{{ chat.id }}';
+    const WORKSPACE_PATH = '{{ workspace_path|escapejs }}';
+
+    let editor = null;
+    let openFiles = {};  // path -> { content, modified, tabId, lastKnownHash }
+    let currentFile = null;
+    let tabCounter = 0;
+    let fileWatchInterval = null;
+    let contextMenuItem = null;  // Текущий элемент контекстного меню
+    let currentOpenFolder = null;  // Текущая открытая папка
+    </script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/monaco-editor/0.45.0/min/vs/loader.min.js"></script>
+    <script src="{% static 'js/ide.js' %}?v={% now 'U' %}"></script>
+</body>
+</html>

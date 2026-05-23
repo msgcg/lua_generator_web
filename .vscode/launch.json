@@ -1,0 +1,86 @@
+{
+    "version": "0.2.0",
+    "configurations": [
+        {
+            "name": "Django: Отладка",
+            "type": "debugpy",
+            "request": "launch",
+            "program": "${workspaceFolder}/manage.py",
+            "console": "integratedTerminal",
+            "python": "${workspaceFolder}/.venv/Scripts/python.exe",
+            "args": [
+                "runserver",
+                "--noreload",
+                "8080"
+            ],
+            "django": true,
+            "env": {
+                "DJANGO_SETTINGS_MODULE": "lua_generator.settings"
+            },
+            "justMyCode": false
+        },
+        {
+            "name": "Django: Отладка на ноутбуке",
+            "type": "debugpy",
+            "request": "launch",
+            "program": "${workspaceFolder}/manage.py",
+            "console": "integratedTerminal",
+            "python": "${workspaceFolder}/.venv_UX410UAK/Scripts/python.exe",
+            "args": [
+                "runserver",
+                "--noreload",
+                "8080"
+            ],
+            "django": true,
+            "env": {
+                "DJANGO_SETTINGS_MODULE": "lua_generator.settings"
+            },
+            "justMyCode": false
+        },
+        {
+            "name": "Django: Миграции",
+            "type": "debugpy",
+            "request": "launch",
+            "program": "${workspaceFolder}/manage.py",
+            "console": "integratedTerminal",
+            "python": "${workspaceFolder}/.venv/Scripts/python.exe",
+            "args": [
+                "migrate"
+            ],
+            "justMyCode": true
+        },
+        {
+            "name": "Django: Создать миграции",
+            "type": "debugpy",
+            "request": "launch",
+            "program": "${workspaceFolder}/manage.py",
+            "console": "integratedTerminal",
+            "python": "${workspaceFolder}/.venv/Scripts/python.exe",
+            "args": [
+                "makemigrations"
+            ],
+            "justMyCode": true
+        },
+        {
+            "name": "Django: Суперпользователь",
+            "type": "debugpy",
+            "request": "launch",
+            "program": "${workspaceFolder}/manage.py",
+            "console": "integratedTerminal",
+            "python": "${workspaceFolder}/.venv/Scripts/python.exe",
+            "args": [
+                "createsuperuser"
+            ],
+            "justMyCode": true
+        },
+        {
+            "name": "Python: Текущий файл",
+            "type": "debugpy",
+            "request": "launch",
+            "program": "${file}",
+            "console": "integratedTerminal",
+            "python": "${workspaceFolder}/.venv/Scripts/python.exe",
+            "justMyCode": true
+        }
+    ]
+}

@@ -1,0 +1,61 @@
+# Python
+/.venv
+/__pycache__
+*.py[cod]
+*$py.class
+*.so
+.Python
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+wheels/
+*.egg-info/
+.installed.cfg
+*.egg
+
+# Django
+*.log
+local_settings.py
+db.sqlite3
+db.sqlite3-journal
+/media/*
+!/media/.gitkeep
+/media/attachments/*
+!/media/attachments/.gitkeep
+/staticfiles
+
+# Environment
+.env
+
+# Models
+/models/*
+!/models/.gitkeep
+!/models/README.md
+
+# Lua Runtime
+/lua_runtime/*
+!/lua_runtime/.gitkeep
+!/lua_runtime/README.md
+
+# IDE
+
+.idea/
+*.swp
+*.swo
+*~
+/docs_samples
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Task
+/Task.md
